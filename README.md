@@ -2,8 +2,7 @@
 
 A KiCad 10 conversion of STMicroelectronics' reference design for the
 STM32MP257F-EV1 evaluation board (board MB1936, revision E), made from ST's
-Altium Designer design files. Converted and maintained by
-[creopus](https://github.com/creopus).
+design files. Converted and maintained by [creopus](https://github.com/creopus).
 
 > **Unofficial.** This conversion is not affiliated with, endorsed by or
 > supported by STMicroelectronics. The design belongs to STMicroelectronics and
@@ -27,7 +26,8 @@ Requires KiCad 10.0.8 or newer. Clone the repository and open
   pick-and-place): the placement of all 806 fitted parts, the drill holes and
   slots, the tracks, pads and vias on all six copper layers, the solder mask and
   the solder paste are identical. The copper pours agree with ST's within 1% of
-  the copper area on each layer.
+  the copper area on each layer; one strip on `In4.Cu` covers another net (see
+  [Notes](#notes)).
 
 ## Contents
 
@@ -36,7 +36,7 @@ Requires KiCad 10.0.8 or newer. Clone the repository and open
 | `MB1936.kicad_pro` | KiCad project |
 | `MB1936.kicad_sch` and 18 sheet files | Schematic |
 | `MB1936.kicad_pcb` | Six-layer board |
-| `MB1936.kicad_dru` | Custom design rules, taken from ST's Altium rules |
+| `MB1936.kicad_dru` | Custom design rules, taken from ST's design rules |
 | `*.kicad_sym` | Three project symbol libraries |
 | `MB1936-import-fps.pretty/` | Project footprint library (89 footprints) |
 | `empty.kicad_wks` | Empty drawing sheet, so ST's own frame and title block stand alone |
@@ -53,15 +53,21 @@ files per variant with `--variant`.
   and `B.Mask`, in the groups `ST via mask openings F (hole + 0.1 mm)` and
   `ST via mask openings B (hole + 0.1 mm)`. The vias themselves are tented. If
   you move or delete one of these vias, move or delete its circles as well.
+- **One strip of pour on `In4.Cu` is GND here and VDDGPU in ST's files.** The
+  pours were refilled in KiCad, with a minimum width of 0.15 mm. Next to the
+  Ethernet vias at about (152.8, 104.2) to (155.1, 105.1) mm, the refilled
+  VDDGPU pour leaves empty the narrow gaps between vias that ST's pour fills,
+  and the GND pour fills the strip beyond them (about 1 mm²). No pad or via
+  changes net because of it.
 - **The DRC check "Silkscreen clipped by solder mask" is set to ignore.** ST's
   silkscreen crosses about 350 of its own via openings, more than KiCad can keep
   as reviewed exclusions. Board houses normally clip silkscreen at mask
   openings.
 - **Logos.** The CE, WEEE, ESD, RoHS, recycling and ST logos on the silkscreen
   are ST's outlines, as filled polygons.
-- **Connectivity.** ST's package does not include the Altium harness
-  definitions. The connections between sheets were rebuilt and checked against
-  the routed board.
+- **Connectivity.** ST's package does not include the definitions of the
+  harnesses that join its sheets. The connections between sheets were rebuilt
+  and checked against the routed board.
 - **`kicad-cli` parity check.** `kicad-cli pcb drc --schematic-parity` reports
   108 `net_conflict` items that the KiCad GUI does not. They come from default
   net names that include a unit letter, and can be ignored.
